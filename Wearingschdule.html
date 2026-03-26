@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wearing Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #0ea5e9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            background: var(--surface);
+            border-radius: 0;
+            box-shadow: none;
+            padding: 32px;
+            border: none;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .section-header {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: underline;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 16px;
+        }
+
+        .input-row label {
+            width: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fdfdfd;
+            transition: border-color 0.2s;
+        }
+
+        .input-row input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .btn-fill {
+            background: #94a3b8;
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 116px;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-fill:hover {
+            background: #64748b;
+        }
+
+        .table-container {
+            margin-top: 24px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            height: 300px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .tick-box {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-print {
+            background: #94a3b8;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-print:hover {
+            background: #64748b;
+        }
+
+        .btn-close {
+            background: #ef4444;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .btn-close,
+            .btn-fill,
+            .footer,
+            .input-row {
+                display: none !important;
+            }
+
+            .table-container {
+                height: auto !important;
+                overflow: visible !important;
+                border: 1px solid #000;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 30px;
+            }
+
+            .grid {
+                display: block;
+            }
+
+            #upperSection,
+            #lowerSection {
+                margin-bottom: 50px;
+            }
+
+            table {
+                border: 1px solid #000;
+            }
+
+            th,
+            td {
+                border: 1px solid #ccc;
+            }
+
+            .tick-box {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>
+            Wearing Schedule
+            <button class="btn-close"
+                onclick="window.parent.postMessage({type: 'CLOSE_WEARING_SCHEDULE'}, '*')">✕</button>
+        </h1>
+
+        <div class="grid">
+            <!-- Upper Jaw -->
+            <div id="upperSection">
+                <a href="#" class="section-header">Upper Jaw</a>
+                <div class="input-row">
+                    <label>Splint Count</label>
+                    <input type="number" id="upperCount" value="0">
+                </div>
+                <div class="input-row">
+                    <label>Start Date</label>
+                    <input type="date" id="upperDate">
+                </div>
+                <div class="input-row">
+                    <label>Frequency</label>
+                    <input type="number" id="upperFreq" value="0">
+                </div>
+                <button class="btn-fill" onclick="fillSchedule('upper')">Fill</button>
+
+                <div class="table-container">
+                    <table id="upperTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>StartDate</th>
+                                <th>EndDate</th>
+                                <th>Dispatch</th>
+                                <th>Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Lower Jaw -->
+            <div id="lowerSection">
+                <a href="#" class="section-header">Lower Jaw</a>
+                <div class="input-row">
+                    <label>Splint Count</label>
+                    <input type="number" id="lowerCount" value="0">
+                </div>
+                <div class="input-row">
+                    <label>Start Date</label>
+                    <input type="date" id="lowerDate">
+                </div>
+                <div class="input-row">
+                    <label>Frequency</label>
+                    <input type="number" id="lowerFreq" value="0">
+                </div>
+                <button class="btn-fill" onclick="fillSchedule('lower')">Fill</button>
+
+                <div class="table-container">
+                    <table id="lowerTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>StartDate</th>
+                                <th>EndDate</th>
+                                <th>Dispatch</th>
+                                <th>Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <button class="btn-print" onclick="window.print()"
+                style="margin: 0 auto; display: block; padding: 12px 40px; border-radius: 8px; font-size: 14px;">🖨️
+                Print Schedule</button>
+        </div>
+    </div>
+
+    <script>
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('upperDate').value = today;
+        document.getElementById('lowerDate').value = today;
+
+        function fillSchedule(type) {
+            const count = parseInt(document.getElementById(`${type}Count`).value) || 0;
+            const startDateStr = document.getElementById(`${type}Date`).value;
+            const freq = parseInt(document.getElementById(`${type}Freq`).value) || 0;
+            const tbody = document.querySelector(`#${type}Table tbody`);
+
+            if (!startDateStr) {
+                alert("Please select a start date.");
+                return;
+            }
+
+            tbody.innerHTML = "";
+            let currentStartDate = new Date(startDateStr);
+
+            for (let i = 1; i <= count; i++) {
+                const row = document.createElement('tr');
+
+                // End date is (Start date + freq days)
+                let endDate = new Date(currentStartDate);
+                endDate.setDate(endDate.getDate() + freq);
+
+                const formatDate = (date) => {
+                    const d = date.getDate().toString().padStart(2, '0');
+                    const m = (date.getMonth() + 1).toString().padStart(2, '0');
+                    const y = date.getFullYear();
+                    return `${d}.${m}.${y}`;
+                };
+
+                row.innerHTML = `
+                    <td>${i}</td>
+                    <td>${formatDate(currentStartDate)}</td>
+                    <td>${formatDate(endDate)}</td>
+                    <td style="text-align: center;"><input type="checkbox" class="tick-box"></td>
+                    <td style="text-align: center;"><input type="checkbox" class="tick-box"></td>
+                `;
+                tbody.appendChild(row);
+
+                // Next start date is this end date
+                currentStartDate = new Date(endDate);
+            }
+        }
+    </script>
+</body>
+
+</html>

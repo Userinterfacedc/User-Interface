@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Order Entry — Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: rgba(255, 255, 255, 0.85);
+            --surface-hover: rgba(255, 255, 255, 0.95);
+            --border: rgba(0, 0, 0, 0.1);
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.1);
+            --info: #0ea5e9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #000000;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --glass: blur(12px) saturate(180%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            text-transform: uppercase;
+            /* Force uppercase everywhere */
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(241, 245, 249, 1) 0%, transparent 50%);
+        }
+
+        /* Editable state styles */
+        .editable-active {
+            border-color: var(--accent) !important;
+            background: #fff !important;
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        [contenteditable="true"] {
+            outline: none;
+            background: #fff;
+            border: 1px dashed var(--accent);
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100%;
+            background: var(--surface);
+            backdrop-filter: var(--glass);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+            border-radius: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Header ──────────────────────────────── */
+        .header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.05) 0%, transparent 100%);
+        }
+
+        .header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .so-badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            font-size: 14px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .control-btn.close:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        /* ── Main Content ───────────────────────── */
+        .content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Form Grid */
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .field input,
+        .field select {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .field input[readonly] {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            cursor: default;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 2px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            border: none;
+            background: transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Table */
+        .table-wrapper {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: auto;
+            flex: 1;
+            min-height: 250px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 14px 16px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        tr.row-dispatched {
+            background: rgba(239, 68, 68, 0.1) !important;
+        }
+
+        tr.row-dispatched td {
+            color: #ef4444 !important;
+            font-weight: 500;
+        }
+
+        tr.row-hold {
+            background: rgba(236, 72, 153, 0.1) !important;
+        }
+
+        tr.row-hold td {
+            color: #db2777 !important;
+            font-weight: 500;
+        }
+
+        tr.row-inactive {
+            background: rgba(168, 85, 247, 0.1) !important;
+        }
+
+        tr.row-inactive td {
+            color: #7c3aed !important;
+            font-weight: 500;
+        }
+
+        /* Bottom Section */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .remarks-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, #ffffff 100%);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-line.total {
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .total-label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .total-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ef4444;
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Footer / Actions */
+        .footer {
+            padding: 24px 32px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            color: #020617;
+            border: none;
+            box-shadow: 0 4px 14px 0 rgba(56, 189, 248, 0.3);
+        }
+
+        .btn.primary:hover {
+            background: #7dd3fc;
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white !important;
+                height: auto;
+                overflow: visible;
+                background-image: none !important;
+            }
+
+            .app-container {
+                border: none;
+                box-shadow: none;
+                width: 100%;
+                height: auto;
+                overflow: visible !important;
+                border-radius: 0;
+            }
+
+            .content {
+                padding: 0;
+                overflow: visible !important;
+            }
+
+            .header-controls,
+            .footer,
+            .tabs-container {
+                display: none !important;
+            }
+
+            .table-wrapper {
+                overflow: visible !important;
+            }
+
+            table {
+                min-width: 100% !important;
+                font-size: 10px;
+            }
+
+            th,
+            td {
+                padding: 8px !important;
+            }
+
+            input,
+            select {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        /* Inline Action Buttons */
+        .header-actions-inline {
+            display: flex;
+            gap: 10px;
+            margin-left: 32px;
+            flex-grow: 1;
+        }
+
+        .small-action-btn {
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 700;
+            color: #0284c7;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 3px rgba(2, 132, 199, 0.1);
+        }
+
+        .small-action-btn:hover {
+            border-color: #38bdf8;
+            color: #0c4a6e;
+            background: #bae6fd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(2, 132, 199, 0.15);
+        }
+
+        .small-action-btn .icon {
+            font-size: 16px;
+        }
+
+
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-title-group">
+                <div class="so-badge">SO #<span id="jcIdHeader">GWT000066</span></div>
+                <div class="so-badge"
+                    style="background: rgba(16, 185, 129, 0.1); color: var(--success); border-color: rgba(16, 185, 129, 0.2); display: flex; align-items: center; gap: 4px;">
+                    BOX #<input type="text" id="globalBoxNo" value="B-45" readonly
+                        style="background: transparent; border: none; color: inherit; font-size: inherit; font-weight: inherit; width: 45px; padding: 0; margin: 0; outline: none; text-transform: uppercase;">
+                </div>
+                <h1>Sales Order Entry</h1>
+                <div class="header-actions-inline">
+                    <button class="small-action-btn" onclick="triggerAction('OPEN_COMMENTS')">
+                        <span class="icon">💬</span> Comments
+                    </button>
+                    <button class="small-action-btn" onclick="triggerAction('OPEN_WEARING_SCHEDULE')">
+                        <span class="icon">📅</span> Wearing Schedule
+                    </button>
+                    <button class="small-action-btn" onclick="triggerAction('OPEN_ATTACHMENT', 'designer')">
+                        <span class="icon">🖇</span> Attachment
+                    </button>
+                    <button class="small-action-btn" onclick="triggerAction('OPEN_ATTACHMENT', 'viewer')">
+                        <span class="icon">📄</span> Document Attached
+                    </button>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="control-btn">—</button>
+                <button class="control-btn">▢</button>
+                <button class="control-btn close" onclick="closeSO()">×</button>
+            </div>
+        </header>
+
+        <script>
+            function closeSO() {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage('CLOSE_SALE_ORDER', '*');
+                } else {
+                    window.close();
+                }
+            }
+        </script>
+
+        <!-- MAIN CONTENT -->
+        <div class="content">
+            <!-- TOP FIELDS -->
+            <div class="section-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="card">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="field">
+                            <label>Customer Name</label>
+                            <input type="text" value="SMILE PROFILE DENTAL SPECIALITIES" readonly>
+                        </div>
+                        <div class="field">
+                            <label>Patient Name</label>
+                            <input type="text" value="YOWA JIMEEN">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="field">
+                            <label>Area</label>
+                            <input type="text" value="Kochi">
+                        </div>
+                        <div class="field">
+                            <label>Priority Code</label>
+                            <input type="text" value="P1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS -->
+            <nav class="tabs-container">
+                <button class="tab-btn active">Job Order</button>
+            </nav>
+
+            <!-- DATA TABLE -->
+            <div class="table-wrapper">
+                <table style="min-width: 1500px;">
+                    <thead>
+                        <tr>
+                            <th>Jobcard No</th>
+                            <th>Worktype</th>
+                            <th>Current Location</th>
+                            <th>Units</th>
+
+                            <th>Required Date</th>
+                            <th>Permission No</th>
+                            <th>Hold</th>
+                            <th>Hold Reason</th>
+                            <th>Inactive</th>
+                            <th>Inactive Reason</th>
+                            <th>Shade</th>
+                            <th>Invoice Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="row-dispatched">
+                            <td>24034493581</td>
+                            <td>Aligner</td>
+                            <td>Dispatched</td>
+                            <td style="font-weight: 800; color: var(--accent);">2</td>
+
+                            <td>30-03-2024</td>
+                            <td>P-992</td>
+                            <td>No</td>
+                            <td>-</td>
+                            <td>No</td>
+                            <td>-</td>
+                            <td>A1</td>
+                            <td>Rebilling</td>
+                        </tr>
+                        <tr class="row-hold">
+                            <td>24034493582</td>
+                            <td>Zirconia</td>
+                            <td>FRAME PREPARATION</td>
+                            <td style="font-weight: 800; color: var(--accent);">4</td>
+
+                            <td>05-04-2024</td>
+                            <td>P-105</td>
+                            <td>Yes</td>
+                            <td>Shade mismatch</td>
+                            <td>No</td>
+                            <td>-</td>
+                            <td>A2</td>
+                            <td>Invoiced</td>
+                        </tr>
+                        <tr class="row-inactive">
+                            <td>24034493583</td>
+                            <td>AI CROWN</td>
+                            <td>CAD DESIGNING</td>
+                            <td style="font-weight: 800; color: var(--accent);">1</td>
+
+                            <td>10-04-2024</td>
+                            <td>P-210</td>
+                            <td>No</td>
+                            <td>-</td>
+                            <td>Yes</td>
+                            <td>Order Cancelled</td>
+                            <td>A3</td>
+                            <td>Pending</td>
+                        </tr>
+                        <tr>
+                            <td>24034493584</td>
+                            <td>Implant</td>
+                            <td>Polish</td>
+                            <td style="font-weight: 800; color: var(--accent);">3</td>
+
+                            <td>15-04-2024</td>
+                            <td>P-305</td>
+                            <td>No</td>
+                            <td>-</td>
+                            <td>No</td>
+                            <td>-</td>
+                            <td>A1</td>
+                            <td>Pending</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- BOTTOM SECTION -->
+            <div class="bottom-grid" style="grid-template-columns: 1fr;">
+                <div>
+                    <label
+                        style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 8px;">Remarks</label>
+                    <div class="remarks-box">
+                        NEW SCAN -3775 CAME ON 08/08/2024 -SANIJA<br>
+                        NEW U/L TRAY CAME ON 28.6.2025<br>
+                        NEW SCAN CAME ON 8/8/2025<br>
+                        NEW SCN -8413 CAME ON 2/2/26
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER ACTIONS -->
+        <!-- FOOTER ACTIONS MOVED TO TOP OR REMOVED -->
+    </div>
+
+    <script>
+        // Data sync from main app
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const jcId = params.get('jc');
+            if (jcId) {
+                document.getElementById('jcIdHeader').textContent = jcId;
+            }
+        });
+
+        // Tab selection logic
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.tab-btn.active').classList.remove('active');
+                btn.classList.add('active');
+            });
+        });
+
+        // Edit Mode Logic
+        function enableEditMode() {
+            // Enable Inputs
+            document.querySelectorAll('.app-container input, .app-container select').forEach(el => {
+                el.removeAttribute('readonly');
+                el.removeAttribute('disabled');
+                el.classList.add('editable-active');
+            });
+
+            // Enable Table Cells & Remarks
+            document.querySelectorAll('td, .remarks-box').forEach(el => {
+                el.setAttribute('contenteditable', 'true');
+                el.classList.add('editable-active');
+            });
+
+            // Toggle Buttons
+            document.getElementById('editBtn').disabled = true;
+            document.getElementById('applyBtn').disabled = false;
+        }
+
+        function applyChanges() {
+            // Lock Inputs
+            document.querySelectorAll('.app-container input, .app-container select').forEach(el => {
+                // Keep customer/header fields as readonly after edit if needed, 
+                // but usually "Apply" just stops the editing state.
+                el.setAttribute('readonly', 'true');
+                el.classList.remove('editable-active');
+            });
+
+            // Lock Table Cells & Remarks
+            document.querySelectorAll('td, .remarks-box').forEach(el => {
+                el.setAttribute('contenteditable', 'false');
+                el.classList.remove('editable-active');
+            });
+
+            // Toggle Buttons
+            document.getElementById('editBtn').disabled = false;
+            document.getElementById('applyBtn').disabled = true;
+
+            alert("CHANGES APPLIED SUCCESSFULLY");
+        }
+
+        function triggerAction(type, mode) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: type, mode: mode }, '*');
+            }
+        }
+
+
+    </script>
+</body>
+
+</html>

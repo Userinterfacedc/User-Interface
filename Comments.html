@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments - Aligner Tabs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e2e8f0;
+            --accent-billing: #065f46;
+            --accent-technical: #9d174d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+            overflow: hidden;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-right: 48px;
+        }
+
+        .current-jc-badge {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 24px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .sections-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .section-card.active {
+            border-color: var(--primary);
+            background: linear-gradient(to bottom right, #ffffff, #f5f3ff);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-card .icon {
+            font-size: 24px;
+        }
+
+        .section-card .title {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .section-card .count {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .entry-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .entry-container textarea {
+            width: 100%;
+            height: 100px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: inherit;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .entry-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .comments-display {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            min-height: 100px;
+            animation: fadeIn 0.3s ease;
+            margin-bottom: 0px;
+            max-width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            box-sizing: border-box;
+            flex: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .comment-item {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .comment-item .meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .comment-item .text {
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 500;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .comment-item .jc-tag {
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg);
+        }
+
+        .no-comments {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 150px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .billing-theme {
+            color: var(--accent-billing);
+        }
+
+        .technical-theme {
+            color: var(--accent-technical);
+        }
+
+        .btn-close {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .modal h2 {
+            margin: 0 0 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .modal-field {
+            margin-bottom: 20px;
+        }
+
+        .modal-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .modal input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            box-sizing: border-box;
+            background: #fdfdfd;
+        }
+
+        .modal input[type="text"]:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Options List Styles */
+        .jc-multi-select {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .jc-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .jc-option:hover {
+            background: #f8fafc;
+        }
+
+        .jc-option.selected {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        .jc-option .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .jc-option .jc-num {
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .jc-option .jc-badge {
+            font-size: 10px;
+            background: #64748b;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .jc-option.selected .jc-badge {
+            background: var(--primary);
+        }
+
+        .apply-all-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .apply-all-container span {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* Toggle Switch styling */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        @media print {
+
+            .btn-close,
+            .header-actions .btn,
+            .entry-container,
+            .sections-grid {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            .comments-display {
+                border: none;
+                padding: 0;
+            }
+
+            .comment-item {
+                page-break-inside: avoid;
+                border-bottom: 1px solid #eee;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="btn-close" onclick="closeComments()">✕</button>
+
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Case Comments</h1>
+                <p id="subHeader" style="margin: 4px 0 0; font-size: 12px; color: var(--text-muted);">View and record
+                    instructions</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+                <div id="activeJcDisplay" class="current-jc-badge" onclick="openViewSwitchModal()">Jobcard: Loading...
+                </div>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="sections-grid">
+                    <div id="billingCard" class="section-card" onclick="showSection('billing')">
+                        <div class="icon">💰</div>
+                        <div class="title billing-theme">Billing Instructions</div>
+                        <div id="billingCount" class="count">0 comments</div>
+                    </div>
+                    <div id="technicalCard" class="section-card" onclick="showSection('technical')">
+                        <div class="icon">⚙️</div>
+                        <div class="title technical-theme">Technical Queries</div>
+                        <div id="technicalCount" class="count">0 comments</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div id="entryArea" class="entry-container">
+                    <h3 id="entryTitle" style="margin:0; font-size:14px;">Add New Comment</h3>
+                    <textarea id="commentInput" placeholder="Type your instruction or query here..."></textarea>
+                    <div class="entry-footer">
+                        <button class="btn btn-primary" onclick="openDpScanModal()">Post Comment 📤</button>
+                    </div>
+                </div>
+
+                <div id="commentsView" class="comments-display">
+                    <div class="no-comments">
+                        <div style="font-size: 40px; margin-bottom: 15px;">🔍</div>
+                        <p>Select a category above to view comments.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Functional Switcher/Verification Modal -->
+    <div id="dpModal" class="modal-overlay">
+        <div class="modal">
+            <h2 id="modalTitle">Select Action</h2>
+
+            <div id="dpField" class="modal-field">
+                <label>Allocation / Verification (Scan ID)</label>
+                <input type="text" id="dpScanInput" placeholder="Enter DP Number" autocomplete="off">
+            </div>
+
+            <div class="modal-field">
+                <label id="jcFieldLabel">Options</label>
+                <div id="jcMultiSelect" class="jc-multi-select">
+                    <!-- Options populated dynamically -->
+                </div>
+            </div>
+
+            <div id="applyAllField" class="apply-all-container">
+                <span>Apply to all connected cases</span>
+                <label class="switch">
+                    <input type="checkbox" id="applyAllToggle" onchange="handleApplyAllToggle(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button id="modalCancelBtn" class="btn btn-ghost" style="flex: 1;"
+                    onclick="closeDpScanModal()">Cancel</button>
+                <button id="modalConfirmBtn" class="btn btn-primary" style="flex: 1;"
+                    onclick="verifyAndPost()">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mockComments = {
+            "260217423571": {
+                billing: [
+                    { jc: "260217423571", user: "DP8220 (JERIN)", date: "2026-03-05 09:15", text: "Approved for Express 5-day delivery billing tier." },
+                    { jc: "260217423571", user: "DP9225 (ABHISHEK)", date: "2026-03-05 11:20", text: "Advance payment of ₹15,000 received via UPI." }
+                ],
+                technical: [
+                    { jc: "260217423571", user: "DP8928 (ADITH)", date: "2026-03-05 10:05", text: "Note: Deep bite correction required in lower anterior region." },
+                    { jc: "260217423571", user: "DP7817 (AKHIL)", date: "2026-03-06 10:30", text: "Attachment placement verified as per prescription." }
+                ]
+            }
+        };
+
+        const USERS_MAP = { "DP8220": "JERIN", "DP9225": "ABHISHEK", "DP8928": "ADITH", "DP7817": "AKHIL MATHEW", "DP3145": "BINTO", "DP2598": "SACHIN", "DP7496": "HARI", "DP3193": "ADMIN" };
+
+        let currentJC = "N/A";
+        let viewJC = "N/A";
+        let currentDP = "N/A";
+        let currentSectionType = "";
+        let connectedJCs = [];
+
+        window.addEventListener('message', function (event) {
+            if (event.data && event.data.type === 'SET_ACTIVE_JC') {
+                currentJC = event.data.activeJC || "N/A";
+                currentDP = event.data.activeDP || "N/A";
+                connectedJCs = event.data.connectedJCs || [];
+
+                if (viewJC === "N/A") viewJC = currentJC;
+
+                updateBadgeText();
+                updateCounts();
+                if (currentSectionType) showSection(currentSectionType);
+            }
+        });
+
+        window.onload = function () {
+            window.parent.postMessage({ type: 'REQUEST_ACTIVE_JC' }, '*');
+        };
+
+        function updateBadgeText() {
+            const badge = document.getElementById('activeJcDisplay');
+            if (viewJC === "ALL") {
+                badge.textContent = "Viewing: ALL CASES";
+                badge.style.background = "#eef2ff";
+                badge.style.borderColor = "#4f46e5";
+            } else {
+                badge.textContent = "Jobcard: " + viewJC;
+                badge.style.background = "";
+                badge.style.borderColor = "";
+            }
+        }
+
+        function populateMultiSelect(selectedId) {
+            const container = document.getElementById('jcMultiSelect');
+            container.innerHTML = "";
+            let list = connectedJCs.length > 0 ? [...connectedJCs] : (currentJC !== "N/A" ? [currentJC] : []);
+            if (currentJC !== "N/A") {
+                list = list.filter(id => id !== currentJC);
+                list.unshift(currentJC);
+            }
+            list.forEach(id => {
+                const isLoaded = (id === currentJC);
+                const div = document.createElement('div');
+                div.className = "jc-option" + (id === selectedId ? " selected" : "");
+                div.onclick = function (e) {
+                    if (e.target.tagName !== 'INPUT') {
+                        const cb = div.querySelector('input');
+                        cb.checked = !cb.checked;
+                        div.classList.toggle('selected', cb.checked);
+                    }
+                };
+                div.innerHTML = `<div class="info"><input type="checkbox" value="${id}" ${id === selectedId ? "checked" : ""}><span class="jc-num">${id}</span></div>${isLoaded ? '<span class="jc-badge">Loaded</span>' : ''}`;
+                container.appendChild(div);
+            });
+        }
+
+        function handleApplyAllToggle(checked) {
+            const checkboxes = document.querySelectorAll('#jcMultiSelect input');
+            checkboxes.forEach(cb => {
+                cb.checked = checked;
+                cb.closest('.jc-option').classList.toggle('selected', checked);
+            });
+        }
+
+        function openViewSwitchModal() {
+            const modal = document.getElementById('dpModal');
+            document.getElementById('modalTitle').textContent = "Set Display Scope";
+            document.getElementById('dpField').style.display = "none";
+            document.getElementById('applyAllField').style.display = "none";
+            document.getElementById('jcFieldLabel').textContent = "Select Jobcard to View";
+
+            populateViewSelect();
+
+            document.getElementById('modalConfirmBtn').onclick = switchView;
+            document.getElementById('modalConfirmBtn').textContent = "Confirm View";
+            modal.style.display = "flex";
+        }
+
+        function populateViewSelect() {
+            const container = document.getElementById('jcMultiSelect');
+            container.innerHTML = "";
+
+            // Standard Radio for ALL CASES
+            const allDiv = document.createElement('div');
+            allDiv.className = "jc-option" + (viewJC === "ALL" ? " selected" : "");
+            allDiv.innerHTML = `
+                <div class="info">
+                    <input type="radio" name="viewSelect" value="ALL" ${viewJC === "ALL" ? "checked" : ""}>
+                    <span class="jc-num" style="font-weight:700;">ALL CASES</span>
+                </div>
+            `;
+            allDiv.onclick = () => {
+                allDiv.querySelector('input').checked = true;
+                document.querySelectorAll('.jc-option').forEach(o => o.classList.remove('selected'));
+                allDiv.classList.add('selected');
+            };
+            container.appendChild(allDiv);
+
+            // Jobcard List
+            let list = connectedJCs.length > 0 ? [...connectedJCs] : [currentJC];
+            if (currentJC !== "N/A") {
+                list = list.filter(id => id !== currentJC);
+                list.unshift(currentJC);
+            }
+            list.forEach(id => {
+                const isLoaded = (id === currentJC);
+                const div = document.createElement('div');
+                div.className = "jc-option" + (id === viewJC ? " selected" : "");
+                div.innerHTML = `
+                    <div class="info">
+                        <input type="radio" name="viewSelect" value="${id}" ${id === viewJC ? "checked" : ""}>
+                        <span class="jc-num">${id}</span>
+                    </div>
+                    ${isLoaded ? '<span class="jc-badge">Loaded</span>' : ''}
+                `;
+                div.onclick = () => {
+                    div.querySelector('input').checked = true;
+                    document.querySelectorAll('.jc-option').forEach(o => o.classList.remove('selected'));
+                    div.classList.add('selected');
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function switchView() {
+            const selected = document.querySelector('input[name="viewSelect"]:checked');
+            if (selected) {
+                viewJC = selected.value;
+                updateBadgeText();
+                updateCounts();
+                if (currentSectionType) showSection(currentSectionType);
+            }
+            closeDpScanModal();
+        }
+
+        function updateCounts() {
+            const billingCard = document.getElementById('billingCount');
+            const technicalCard = document.getElementById('technicalCount');
+
+            if (viewJC === "ALL") {
+                let bCount = 0;
+                let tCount = 0;
+                const relevantIds = connectedJCs.length > 0 ? connectedJCs : [currentJC];
+                relevantIds.forEach(id => {
+                    if (mockComments[id]) {
+                        bCount += mockComments[id].billing?.length || 0;
+                        tCount += mockComments[id].technical?.length || 0;
+                    }
+                });
+                billingCard.textContent = bCount + " comments (Total)";
+                technicalCard.textContent = tCount + " comments (Total)";
+            } else {
+                const data = mockComments[viewJC] || { billing: [], technical: [] };
+                billingCard.textContent = (data.billing?.length || 0) + " comments";
+                technicalCard.textContent = (data.technical?.length || 0) + " comments";
+            }
+        }
+
+        function showSection(type) {
+            currentSectionType = type;
+            document.getElementById('billingCard').classList.remove('active');
+            document.getElementById('technicalCard').classList.remove('active');
+            document.getElementById('entryArea').style.display = "flex";
+            document.getElementById('entryTitle').textContent = `Add New ${type.charAt(0).toUpperCase() + type.slice(1)} Comment`;
+
+            if (type === 'billing') document.getElementById('billingCard').classList.add('active');
+            else document.getElementById('technicalCard').classList.add('active');
+
+            let history = [];
+            if (viewJC === "ALL") {
+                const relevantIds = connectedJCs.length > 0 ? connectedJCs : [currentJC];
+                relevantIds.forEach(id => {
+                    if (mockComments[id]) {
+                        const list = type === 'billing' ? mockComments[id].billing : mockComments[id].technical;
+                        if (list) history = history.concat(list);
+                    }
+                });
+                history.sort((a, b) => new Date(b.date) - new Date(a.date));
+            } else {
+                const content = mockComments[viewJC] || { billing: [], technical: [] };
+                history = type === 'billing' ? content.billing : content.technical;
+                history = [...history].sort((a, b) => new Date(b.date) - new Date(a.date));
+            }
+
+            renderHistory(history);
+        }
+
+        function renderHistory(history) {
+            const display = document.getElementById('commentsView');
+            if (!history || history.length === 0) {
+                display.innerHTML = `<div class="no-comments"><div style="font-size: 40px; margin-bottom: 15px;">📭</div><p>No comments found.</p></div>`;
+                return;
+            }
+
+            let html = `<h3>${currentSectionType === 'billing' ? '💰 Billing History' : '⚙️ Technical History'} ${viewJC === "ALL" ? "(All Connected Cases)" : ""}</h3>`;
+            history.forEach(c => {
+                html += `
+                    <div class="comment-item">
+                        <div class="meta">
+                            <span style="font-weight: 700; color: var(--primary);"><span class="jc-tag">${c.jc || 'N/A'}</span>${c.user}</span>
+                            <span>${c.date}</span>
+                        </div>
+                        <div class="text">${c.text}</div>
+                    </div>
+                `;
+            });
+            display.innerHTML = html;
+        }
+
+        function openDpScanModal() {
+            const text = document.getElementById('commentInput').value.trim();
+            if (!text) { alert("Please enter a comment!"); return; }
+            document.getElementById('modalTitle').textContent = "Post Comment Verification";
+            document.getElementById('dpField').style.display = "block";
+            document.getElementById('applyAllField').style.display = "flex";
+            document.getElementById('jcFieldLabel').textContent = "Select Target Jobcards";
+            document.getElementById('modalConfirmBtn').onclick = verifyAndPost;
+            document.getElementById('modalConfirmBtn').textContent = "Verify & Post";
+
+            const defaultId = (viewJC === "ALL") ? currentJC : viewJC;
+            populateMultiSelect(defaultId);
+
+            document.getElementById('applyAllToggle').checked = false;
+            document.getElementById('dpModal').style.display = "flex";
+            document.getElementById('dpScanInput').focus();
+            document.getElementById('dpScanInput').onkeypress = (e) => { if (e.key === 'Enter') verifyAndPost(); };
+        }
+
+        function closeDpScanModal() {
+            document.getElementById('dpModal').style.display = "none";
+            document.getElementById('dpScanInput').value = "";
+        }
+
+        function verifyAndPost() {
+            const dp = document.getElementById('dpScanInput').value.trim().toUpperCase();
+            if (!dp || !USERS_MAP[dp]) { alert("Invalid DP Number!"); return; }
+
+            let checkedBoxes = document.querySelectorAll('#jcMultiSelect input:checked');
+            let jobsToPost = Array.from(checkedBoxes).map(cb => cb.value);
+
+            if (jobsToPost.length === 0) {
+                jobsToPost = [currentJC];
+            }
+
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            const userName = USERS_MAP[dp];
+            const now = new Date();
+            const dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0') + " " + String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+
+            jobsToPost.forEach(id => {
+                if (!mockComments[id]) mockComments[id] = { billing: [], technical: [] };
+                const newComment = { jc: id, user: `${dp} (${userName})`, date: dateStr, text: text };
+                if (currentSectionType === 'billing') mockComments[id].billing.push(newComment);
+                else mockComments[id].technical.push(newComment);
+            });
+
+            input.value = "";
+            closeDpScanModal();
+            updateCounts();
+            showSection(currentSectionType);
+            window.parent.postMessage({ type: 'MULTISCAN_TOAST', msg: `Comment posted to ${jobsToPost.length} cases`, toastType: "success" }, '*');
+        }
+
+        function closeComments() {
+            window.parent.postMessage({ type: 'CLOSE_COMMENTS' }, '*');
+        }
+    </script>
+</body>
+
+</html>
